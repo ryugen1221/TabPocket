@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>指弹 · 对照试听</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui,'Microsoft Yahei';background:#102128;color:#e7ede8;margin:auto;max-width:1060px;padding:4vw 3vw}small,p{color:#adc1c6}h1{font-size:clamp(22px,4vw,38px);overflow-wrap:anywhere}section{background:#192f38;border-radius:16px;padding:18px;margin:16px 0}button,select,input{font:inherit;padding:9px 14px;color:inherit;background:#2c4650;border:none;border-radius:8px;cursor:pointer}button.on,#play{background:#a1edcc;color:#102128}button:hover{outline:1px solid #a1edcc}div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}input[type=range]{width:100%;padding:0;accent-color:#a1edcc}canvas{width:100%;display:block;cursor:pointer}#msg{flex:1;min-width:120px}#time{color:#ffd08a;font-variant-numeric:tabular-nums}li{margin:8px 0}#title{color:#a1edcc}
+</style>
+<small>FINGERSTYLE　 /　扒谱工作台　 ·　初稿试听</small><h1 id="title"></h1><p id="memo"></p>
+<section><div><button id="play">播放</button><button id="a">A　原演奏</button><button id="b" class="on">B　扒谱</button><button id="c">左右对照</button><select id="speed"><option value="1">正常速度</option><option value=".8">0.8 ×</option><option value=".6">0.6 ×</option></select><span id="time"></span></div>
+<input id="seek" type="range" min="0" step=".01"><canvas id="tab" width="1200" height="310"></canvas>
+<small>点击谱面跳转　·　绿色为低音，橙线为当前时间　·　数字为相对品位　·　慢放会降调</small>
+<div><button id="focus">回到试听段</button><button id="loop">循环当前 8 秒</button><button id="back">退 3 秒</button><span id="status"></span></div></section>
+<section><strong>反向核对　/　随播放滚动</strong><canvas id="plot" width="1200" height="230"></canvas><small>青色为原演奏，米色为回放。两条振幅包络分别归一化。柱高是每秒音高频谱的余弦相似度，低柱优先复听。点击跳转。</small>
+<p id="evidence"></p><small>候选按手型、同弦冲突和可见指尖排序。分数不是正确率，空弦不靠指尖判断。和弦由邻音推测，经过音可能在和弦外。</small></section>
+<section><strong>记录需要重听的位置</strong><div><input id="msg" placeholder="例如：低音太重、这里像泛音"><button id="mark">记下时间</button><button id="save">导出反馈</button></div><ol id="list"></ol><small>关闭前请导出反馈，下一轮可直接附上这个文件。</small></section>
+<script>
+const d=/*DATA*/, $=id=>document.getElementById(id),cv=$('tab'),pen=cv.getContext('2d')
+$('title').textContent=d.title;$('memo').textContent=d.memo+'　·　Capo '+d.capo
+const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0')
+let ctx,buf,src,g=[],playing=false,at=Math.min(d.focus,d.duration),start=0,rate=1,mode=1,loop=null,view=0,marks=[]
+$('seek').max=d.duration
+function now(){let t=at+(playing?(ctx.currentTime-start)*rate:0);return loop!==null&&t>=loop+8?loop+(t-loop)%8:t}
+function stop(){if(playing){at=now();src.stop();playing=false}$('play').textContent='播放'}
+function choose(m){mode=m;['a','b','c'].forEach((id,i)=>$(id).classList.toggle('on',i===m));g.forEach((v,i)=>v.gain.setTargetAtTime(m===2||m===i?1:0,ctx.currentTime,.006))}
+function run(){if(at>=d.duration)at=0;src=ctx.createBufferSource();src.buffer=buf;src.playbackRate.value=rate
+if(loop!==null){src.loop=true;src.loopStart=loop;src.loopEnd=loop+8}
+let split=ctx.createChannelSplitter(2),mix=ctx.createChannelMerger(2);src.connect(split);g=[0,1].map(i=>{let vol=ctx.createGain();split.connect(vol,i);return vol})
+for(let i=0;i<2;i++){let both=ctx.createGain();both.gain.value=mode===2?0:1;g[i].connect(both);both.connect(mix,0,1-i);g[i].connect(mix,0,i)}
+mix.connect(ctx.destination);choose(mode);start=ctx.currentTime;src.start(0,at);playing=true;$('play').textContent='暂停'}
+function jump(t){let on=playing;stop();at=Math.max(0,Math.min(t,d.duration));if(loop!==null&&(at<loop||at>=loop+8)){loop=null;$('loop').classList.remove('on')}if(on)run()}
+$('play').onclick=async()=>{if(playing)return stop();$('play').disabled=true;try{if(!ctx)ctx=new AudioContext();await ctx.resume();if(!buf){$('status').textContent='正在载入…';let tracks=await Promise.all([d.A,d.B].map(s=>ctx.decodeAudioData(Uint8Array.from(atob(s),ch=>ch.charCodeAt(0)).buffer)));buf=ctx.createBuffer(2,Math.min(...tracks.map(z=>z.length)),ctx.sampleRate);tracks.forEach((v,i)=>buf.copyToChannel(v.getChannelData(0),i));$('status').textContent=''}run()}catch(e){$('status').textContent=e.message}finally{$('play').disabled=false}}
+;['a','b','c'].forEach((id,i)=>$(id).onclick=()=>{let restart=playing&&(i===2||mode===2);if(restart)stop();choose(i);if(restart)run()})
+$('seek').oninput=e=>jump(+e.target.value);$('focus').onclick=()=>jump(d.focus);$('back').onclick=()=>jump(now()-3)
+$('speed').onchange=e=>{let on=playing;stop();rate=+e.target.value;if(on)run()}
+$('loop').onclick=()=>{let on=playing;stop();loop=loop===null&&d.duration>=8?Math.min(at,d.duration-8):null;$('loop').classList.toggle('on',loop!==null);if(on)run()}
+cv.onclick=e=>jump(view+(e.offsetX/cv.clientWidth*1200-68)/138)
+$('mark').onclick=()=>{let t=now(),msg=$('msg').value||'复核';marks.push([+(t+d.offset).toFixed(3),msg]);let li=document.createElement('li'),bt=document.createElement('button');bt.textContent=fmt(t+d.offset)+'　'+msg;bt.onclick=()=>jump(t);li.append(bt);$('list').append(li);$('msg').value=''}
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({source:d.title,secondsAndNotes:marks},null,2)]));a.download='feedback.json';a.click()}
+function draw(){let t=now();if(t>=d.duration&&playing){stop();at=0}view=Math.max(0,t-2);$('time').textContent=fmt(t+d.offset)+' / '+fmt(d.duration+d.offset);$('seek').value=t
+let p=pen;p.clearRect(0,0,1200,310);p.font='20px system-ui';p.textAlign='center';for(let i=Math.ceil(view);i<view+8.2;i++){let x=68+(i-view)*138;p.fillStyle='#304950';p.fillRect(x,40,1,252);p.fillStyle='#aabcc2';p.fillText(fmt(i+d.offset),x,28)}
+for(let s=1;s<=6;s++){p.fillStyle='#65838a';p.fillRect(56,44*s+15,1126,1);let pitch=d.tuning[6-s]+d.capo;p.fillStyle='#eaf2ed';p.fillText('C Db D Eb E F Gb G Ab A Bb B'.split(' ')[pitch%12],26,44*s+22)}
+for(let [u,end,s,f,pitch,l,v,h] of d.rows){if(u>view+8.15)break;if(end<view)continue;let x=68+(u-view)*138,y=44*s+15;p.fillStyle=l===2?'#87dfbe':'#f5e5c1';p.fillRect(Math.max(56,x),y-2,Math.max(0,68+(end-view)*138-Math.max(56,x)),4);if(x<55)continue;p.fillStyle=u<=t&&end>t?'#ffd087':'#192f38';p.fillRect(x-12,y-13,25,26);p.fillStyle=u<=t&&end>t?'#102128':l===2?'#87dfbe':'#fff';p.fillText((h?h[0]:'')+f,x,y+7)}
+p.fillStyle='#ffad64';p.fillRect(68+(t-view)*138,38,2,250);requestAnimationFrame(draw)}draw()
+let prior=-1
+function inspect(){
+ let t=now(),g=$('plot').getContext('2d'),j=Math.floor(t*10)
+ if(j!==prior){
+ prior=j;g.clearRect(0,0,1200,230)
+ let left=Math.max(0,Math.floor(t)-5);$('plot').onclick=e=>jump(left+e.offsetX/$('plot').clientWidth*20)
+ for(let i=0;i<200;i++){for(let [w,y,color] of [[d.wa,36,'#79d6bc'],[d.wb,107,'#efd3a5']]){let h=(w[left*10+i]||0)*31;g.fillStyle=color;g.fillRect(i*6,y-h,5,2*h)}}
+ for(let i=0;i<20;i++){let z=d.bars[left+i];if(!z)break;g.fillStyle=z[0]<55?'#e28c65':'#68909c';g.fillRect(i*60,204-z[0]*.55,56,z[0]*.55);g.font='17px system-ui';g.fillStyle='#ddedeb';g.fillText(z[0],i*60+14,224)}
+ g.fillStyle='#ffac60';g.fillRect((t-left)*60,0,2,206)
+ let id=d.rows.findIndex(n=>n[0]>t+.04)-1;if(id===-2)id=d.rows.length-1
+ if(id>=0){let n=d.rows[id], [q,ch,flag,cand,visual]=d.info[id]
+ $('evidence').textContent=fmt(n[0]+d.offset)+'　谱面 '+n[2]+' 弦 '+n[3]+' 品　·　音高支持 '+q+' 分　·　和弦推测 '+ch+(flag?'（和弦外，待复听）':'')+'　·　'+(visual?'有指尖数据':'无指尖数据')+'　｜　'+cand.map(([score,s,f,i,v])=>s+'弦'+f+'品 '+score+'分'+(i?'（指'+i+'）':'')).join(' / ')
+ }else $('evidence').textContent='等待首音'
+ }
+ requestAnimationFrame(inspect)
+}inspect()
+</script></html>
