@@ -1,5 +1,28 @@
 # 弦听 · Tab Pocket
 
+**[打开工作台](https://ryugen1221.github.io/TabPocket/studio.html)**　·　**[Windows 一键下载](https://ryugen1221.github.io/TabPocket/TabPocket-Windows.zip)**　·　[AI 与版权说明](RIGHTS.md)
+
+下载 ZIP 后选择「全部解压」，双击 **Start.html**，用 Edge 或 Chrome 离线运行。无需安装 Python。试听《劳伦斯先生》和《关键词》各 10 秒，或载入两段自己的音频，按波形定位、切换 A/B、循环 4 秒和慢放。两段本地录音请先对齐起点。点击「打开六线谱对谱工作台」可打开自己的项目、记录疑点、导出反馈。
+
+**AI 辅助制作**　两段试听由程序合成，原曲与演奏参考归各自权利人。仅供效果展示，不含两曲的曲谱或原声。代码 MIT 许可不覆盖试听音乐。下方《溪岸》是对谱工具原有的原创练耳示例。
+
+<details><summary>开发者 · 转谱、左手指法和打印</summary>
+
+离线网页负责试听对照。自动转谱另需按下文准备模型、FFmpeg 和 Python 环境，打印使用 Windows 微软雅黑。用新的输出目录运行以下命令。
+
+```powershell
+python -m pip install Pillow
+python FlowLab/transcribe.py demo/Creek.wav out/raw --bpm 120
+python FlowLab/fingers.py out/raw/score.gp5 out/hand
+python FlowLab/render.py out/hand/fingered.gp5 out/print --title Creek
+python scripts/package_windows.py
+```
+
+转谱保留规整十六分网格与演奏时间，指法检查默认禁用左手拇指，核查按弦冲突。输出是候选稿，需人工核对泛音、装饰音与延音。批量处理可用 python FlowLab/batch.py 输入目录 新输出目录。生成物可能含原声，请勿直接公开。
+
+</details>
+
+
 **[在线试听《溪岸》](https://ryugen1221.github.io/TabPocket/)** · [下载离线播放器](https://github.com/ryugen1221/TabPocket/raw/refs/heads/main/docs/index.html) · [参考项目](https://github.com/Robinnnnn/yt-guitar-tabs)
 
 弦听是一款开源的吉他指弹对谱工具。你可以跟着滚动的六线谱，来回听同一句的参考音频和谱面回放，把听起来有出入的位置记下来，交给编谱的人复核。

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="copyright" content="Tab Pocket · AI 辅助合成。原作及参考演奏权利归各自权利人。">
+<title>弦听 · 吉他工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#304642,transparent 55%),#0c1b23;color:#f3eee0;font:16px/1.7 system-ui,'Microsoft Yahei'}main{max-width:1000px;margin:auto;padding:32px 5%}nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{justify-content:space-between}a,small{color:#9bdecd}a{text-underline-offset:4px}h1{font:normal clamp(30px,5vw,48px) Georgia,serif;margin:36px 0 8px}h2{font-size:20px;margin:0}p,footer{color:#bbcecd;font-size:14px}section,article{border:1px solid #36504f;background:#132a32;border-radius:18px;padding:22px;margin:18px 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}article{margin:0}audio{width:100%;height:40px;margin-top:12px}button,.btn,label,select{cursor:pointer;font:inherit;border:1px solid #52726e;border-radius:9px;color:inherit;background:#1d3840;padding:7px 14px;text-decoration:none}.btn,button.on{background:#a1e5cf;color:#10292d}label input{width:1px;opacity:0;position:absolute}label:focus-within{outline:2px solid white}canvas{width:100%;height:136px;cursor:crosshair;margin:16px 0;background:#0c2027;border-radius:10px}output{font:15px monospace;color:#ffce93}footer{margin-top:24px}#note{overflow-wrap:anywhere}@media(max-width:680px){.pair{grid-template-columns:1fr}main{padding:18px 4%}section,article{padding:16px}}
+</style>
+<main><nav><strong>弦听　 /　 TAB POCKET</strong><a id="download" class="btn" href="TabPocket-Windows.zip" download>下载 Windows 离线包 ↓</a></nav>
+<h1>听清每一次落弦</h1><p>本地对比两次演奏，或把原音和合成稿放在一起听。文件只在当前浏览器处理。</p>
+<section><div class="row"><label>＋ 载入 A<input type="file" accept="audio/*" id="a"></label><label>＋ 载入 B<input type="file" accept="audio/*" id="b"></label><a href="index.html">打开六线谱对谱工作台 ↗</a></div>
+<p id="note">先载入本地音频。点击波形跳转，切换 A / B 保持时间位置。</p>
+<canvas width="1600" height="272" aria-label="音频波形"></canvas>
+<div class="row"><button id="play" class="on">播放</button><button id="swap">切换 A / B</button><button id="loop">循环 4 秒</button><select id="rate" aria-label="速度"><option value="1">1.0 ×</option><option value=".75">0.75 ×</option><option value=".5">0.5 ×</option></select><output>0.00 s</output></div></section>
+<h2>音色试听　<small>AI 辅助合成 · 各 10 秒</small></h2><p>以下仅为合成片段，不含参考演奏原声或曲谱。点击播放即可试听。</p>
+<div class="pair"><article><small>01　 /　 闷扫与延音</small><h2>圣诞快乐，劳伦斯先生</h2>坂本龙一 作曲 · <a href="https://www.bilibili.com/video/BV1aPCtzxEUd/">参考 YueYang Hua</a><audio controls preload="metadata" src="audio/lawrence.mp3"></audio></article>
+<article><small>02　 /　 旋律与低音</small><h2>关键词</h2>林俊杰 作曲 · <a href="https://www.youtube.com/watch?v=vOsDBf8yDUE">参考 黄小翔</a><audio controls preload="metadata" src="audio/keyword.mp3"></audio></article></div>
+<footer>AI 参与转录、指法推断、合成参数设计与代码生成。原作及参考演奏权利归各自权利人。试听未授予商用或再分发许可，代码的 MIT 许可不覆盖曲目。<br>
+《劳伦斯先生》使用经裁切、变调、滤波与混音的 <a href="https://github.com/nbrosowsky/tonejs-instruments">nbrosowsky / tonejs-instruments</a>（<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>）及 <a href="https://github.com/facebookincubator/Meta-open-sound/tree/main/systems/instruments/meta-nylon-guitar">Meta Nylon Guitar</a>（CC0）。<br><a href="https://github.com/ryugen1221/TabPocket">项目与使用说明</a>　·　<a href="https://github.com/Robinnnnn/yt-guitar-tabs">参考项目 Robinnnnn / yt-guitar-tabs</a></footer></main>
+<script>
+const $=s=>document.querySelector(s),cv=$('canvas'),g=cv.getContext('2d'),tracks={},player=new Audio()
+let active='',loop=-1,ctx
+function toggleLoop(t=-1){loop=t;$('#loop').classList.toggle('on',t>=0)}
+function select(k,t=0,resume=false){
+ const item=tracks[k];if(!item)return
+ player.pause();active=k;player.src=item.url;player.currentTime=Math.min(t,item.duration-.001);player.playbackRate=+$('#rate').value
+ $('#note').textContent=k+' · '+item.name+'　/　'+item.duration.toFixed(2)+' s'
+ if(resume)player.play()
+}
+for(const k of ['A','B'])$('#'+k.toLowerCase()).onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ try{
+ ctx??=new AudioContext()
+ const buf=await ctx.decodeAudioData(await file.arrayBuffer()),x=buf.getChannelData(0),peaks=new Float32Array(400)
+ for(let i=0;i<x.length;i++) {let j=Math.floor(i*400/x.length);peaks[j]=Math.max(peaks[j],Math.abs(x[i]))}
+ if(tracks[k])URL.revokeObjectURL(tracks[k].url)
+ tracks[k]={url:URL.createObjectURL(file),duration:buf.duration,name:file.name,peaks}
+ toggleLoop();select(k)
+ }catch{$('#note').textContent='音频解码失败，请尝试 MP3 或 WAV。'}
+}
+$('#swap').onclick=()=>{if(!tracks.A||!tracks.B){$('#note').textContent='请先载入 A 和 B 两段音频。';return}
+ const next=active==='A'?'B':'A';if(loop>=tracks[next].duration)toggleLoop();select(next,player.currentTime,!player.paused)}
+$('#play').onclick=()=>active?(player.paused?player.play():player.pause()):$('#a').click()
+$('#rate').onchange=e=>player.playbackRate=+e.target.value
+$('#loop').onclick=()=>{if(active)toggleLoop(loop<0?player.currentTime:-1)}
+cv.onclick=e=>{if(active){toggleLoop();player.currentTime=e.offsetX/cv.clientWidth*tracks[active].duration}}
+player.onended=()=>{if(loop>=0){player.currentTime=loop;player.play()}}
+for(const el of [player,...document.querySelectorAll('audio')])el.onplay=()=>{for(const other of [player,...document.querySelectorAll('audio')])if(other!==el)other.pause()}
+function frame(){
+ const t=player.currentTime,item=tracks[active]
+ if(loop>=0&&t>=loop+4)player.currentTime=loop
+ $('output').textContent=t.toFixed(2)+' s';$('#play').textContent=player.paused?'播放':'暂停'
+ g.clearRect(0,0,1600,272)
+ const pos=item?1600*t/item.duration:0
+ for(let i=0;i<400;i++){const h=item?1+Math.min(130,item.peaks[i]*132):2;g.fillStyle=i*4<pos?'#ffce93':'#7dbeb4';g.fillRect(i*4,136-h,3,h*2)}
+ g.fillStyle='#ffce93';g.fillRect(pos,0,3,272);requestAnimationFrame(frame)
+}
+frame()
+</script></html>
