@@ -1,34 +1,27 @@
 # 弦听 · Tab Pocket
 
-**[打开工作台](https://ryugen1221.github.io/TabPocket/studio.html)**　·　**[Windows 一键下载](https://ryugen1221.github.io/TabPocket/TabPocket-Windows.zip)**　·　[AI 与版权说明](RIGHTS.md)
+一款开源的吉他指弹对谱工作台。把两次演奏放在一起听，切换同一拍，慢放核对低音和旋律，再把需要修改的位置记录下来。
 
-下载 ZIP 后选择「全部解压」，双击 **Start.html**，用 Edge 或 Chrome 离线运行。无需安装 Python。试听《劳伦斯先生》和《关键词》各 10 秒，或载入两段自己的音频，按波形定位、切换 A/B、循环 4 秒和慢放。两段本地录音请先对齐起点。点击「打开六线谱对谱工作台」可打开自己的项目、记录疑点、导出反馈。
+<a href="https://ryugen1221.github.io/TabPocket/TabPocket-Windows.zip"><img src="docs/windows.png" width="320" alt="Windows 一键下载离线工作台 ZIP"></a>
 
-**AI 辅助制作**　两段试听由程序合成，原曲与演奏参考归各自权利人。仅供效果展示，不含两曲的曲谱或原声。代码 MIT 许可不覆盖试听音乐。下方《溪岸》是对谱工具原有的原创练耳示例。
+[直接下载 Windows ZIP](https://ryugen1221.github.io/TabPocket/TabPocket-Windows.zip)　·　[在线体验](https://ryugen1221.github.io/TabPocket/studio.html)　·　[六线谱跟练](https://ryugen1221.github.io/TabPocket/)　·　[AI 与版权说明](RIGHTS.md)
 
-<details><summary>开发者 · 转谱、左手指法和打印</summary>
+**Windows 免安装**　下载后右键选择「全部解压」，双击文件夹里的 **Start.html**，用 Edge 或 Chrome 打开。离线试听和对谱无需登录，也不用安装 Python。
 
-离线网页负责试听对照。自动转谱另需按下文准备模型、FFmpeg 和 Python 环境，打印使用 Windows 微软雅黑。用新的输出目录运行以下命令。
+[![弦听工作台实拍，载入《溪岸》后可在波形上定位、切换录音、循环和慢放](docs/studio-preview.png)](https://ryugen1221.github.io/TabPocket/studio.html)
 
-```powershell
-python -m pip install Pillow
-python FlowLab/transcribe.py demo/Creek.wav out/raw --bpm 120
-python FlowLab/fingers.py out/raw/score.gp5 out/hand
-python FlowLab/render.py out/hand/fingered.gp5 out/print --title Creek
-python scripts/package_windows.py
-```
+## 选一种方式开始
 
-转谱保留规整十六分网格与演奏时间，指法检查默认禁用左手拇指，核查按弦冲突。输出是候选稿，需人工核对泛音、装饰音与延音。批量处理可用 python FlowLab/batch.py 输入目录 新输出目录。生成物可能含原声，请勿直接公开。
+| 你想做什么 | 在哪里操作 |
+| --- | --- |
+| 听一下合成音色 | 在「音色试听」里听《圣诞快乐，劳伦斯先生》的闷扫与延音，或《关键词》的旋律与低音。每段 10 秒。 |
+| 对比自己的两次演奏 | 用「载入 A」和「载入 B」打开两段起点已对齐的录音。点击波形，按「切换 A / B」在同一时间点比较。 |
+| 反复练一个乐句 | 点击乐句开头，打开「循环 4 秒」，再选择 0.75 倍或 0.5 倍速度。 |
+| 对谱并记录疑点 | 点「打开六线谱对谱工作台」，或双击 **Player.html**。用「打开项目」载入自己的对谱项目，添加时间备注并导出反馈。 |
 
-</details>
+音频在本机浏览器处理。Windows 包包含试听和对谱页面。自动生成 GP5、分析指法与打印 PDF 需要另行安装[开发工具](#快速运行)。
 
-
-**[在线试听《溪岸》](https://ryugen1221.github.io/TabPocket/)** · [下载离线播放器](https://github.com/ryugen1221/TabPocket/raw/refs/heads/main/docs/index.html) · [参考项目](https://github.com/Robinnnnn/yt-guitar-tabs)
-
-弦听是一款开源的吉他指弹对谱工具。你可以跟着滚动的六线谱，来回听同一句的参考音频和谱面回放，把听起来有出入的位置记下来，交给编谱的人复核。
-
-- **手机或电脑试听**　打开上面的在线链接就能练耳、循环跟弹、记录反馈，无需注册。微信里如果播放或下载受限，请用系统浏览器打开。
-- **电脑上扒谱**　用 Python 和 FFmpeg 把演奏音频或视频转成双声部 GP5 初稿、MIDI 和试听页，再用独立进程回读乐谱、核查音频。视频指法校准需要另做标定。网页本身不直接转录 MP4、音频或 GP5。
+**AI 辅助制作**　两段改编试听由程序合成，未附对应曲谱或原演奏录音。原作及参考演奏权利归各自权利人，代码的 MIT 许可不覆盖试听音乐。
 
 ## 用 17 秒听出一个半音
 
@@ -90,6 +83,22 @@ python scripts/pipeline.py private/take.mp4 runs/take --meter 6/8 --bpm 96 --tun
 ~~~
 
 将 wheel 名换成实际下载文件名。模型在本机校验哈希后保存。调弦按六弦至一弦输入未加变调夹的 MIDI，速度按四分音符计。可加 --start 34 --seconds 15 只检查一段。脚本使用固定节拍网格，无法自动恢复所有变拍或自由速度；同弦冲突会尝试细分到 32 或 64 分音符。notes.csv 中的 start/end 为片段内秒数。修正副本后可用 --csv 重跑。试听音源由事件表合成，不能替代实际 Guitar Pro 播放检查。
+
+<details><summary>开发者 · 转谱、左手指法和打印</summary>
+
+离线网页负责试听对照。自动转谱另需按上文准备模型、FFmpeg 和 Python 环境，打印使用 Windows 微软雅黑。用新的输出目录运行以下命令。
+
+```powershell
+python -m pip install Pillow
+python FlowLab/transcribe.py demo/Creek.wav out/raw --bpm 120
+python FlowLab/fingers.py out/raw/score.gp5 out/hand
+python FlowLab/render.py out/hand/fingered.gp5 out/print --title Creek
+python scripts/package_windows.py
+```
+
+转谱保留规整十六分网格与演奏时间，指法检查默认禁用左手拇指，核查按弦冲突。输出是候选稿，需人工核对泛音、装饰音与延音。批量处理可用 python FlowLab/batch.py 输入目录 新输出目录。生成物可能含原声，请勿直接公开。
+
+</details>
 
 ## 视觉与校准
 
