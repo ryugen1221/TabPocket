@@ -4,7 +4,7 @@
 
 ## 下载与使用
 
-**[↓ 下载 macOS 自动扒谱工作站 v0.1（ZIP · 12.2 MiB）](https://ryugen1221.github.io/TabPocket/TabPocket-Mac-0.1.zip)**　·　[备用下载](https://raw.githubusercontent.com/ryugen1221/TabPocket/main/docs/TabPocket-Mac-0.1.zip)
+**[↓ 下载 macOS 自动扒谱工作站 v0.1（ZIP · 12.2 MiB）](https://raw.githubusercontent.com/ryugen1221/TabPocket/main/docs/TabPocket-Mac-0.1.zip)**　·　[备用下载](https://ryugen1221.github.io/TabPocket/TabPocket-Mac-0.1.zip)
 
 **macOS 试用版**　解压后用新版 Google Chrome 打开文件夹里的 **Start.html**，保留同目录的模型文件。无需 Python 或联网。此版是浏览器应用，尚未在 Mac 真机验证。
 
@@ -12,6 +12,18 @@
 2. 填写速度、拍号、定弦与变调夹。按画面提示在琴枕和十二品丝各点两根外弦。有变调夹时从夹位起算。
 3. 点「自动扒谱」。程序结合多音高、逐帧指尖位置与手型约束生成六线谱初稿。纯音频会跳过视觉分析。
 4. 点选音符修正品位与时值，保存 JSON 工程，或导出 MusicXML、打印为 PDF。请人工复核指法、泛音与弱起。
+
+### 用弦听和 GPT 一起复核视频
+
+弦听在本地生成初稿，不会自动把文件发给 GPT。要在支持视频读取的对话里复核，请自行选择有权分享的素材。
+
+1. 在弦听点「保存工程」，取得 JSON。保留当时导入的同一个 MP4。JSON 只保存谱面、分析记录和标定信息，不含画面、录音或每帧手指轨迹。
+2. 将 MP4 和 JSON 一起附到对话。若助手有本地文件访问权限，也可提供它能读取的文件路径。只截取局部时请注明片段在原视频中的起始时间。没有 JSON 也可以先发视频。
+3. 复制下面的请求，换成想复核的时间段。收到修订工程后，用弦听「打开工程」载入新 JSON，保留旧版作对照。
+
+> 请按原视频复核弦听初稿，重点看 00:08–00:14。结合实际音高、左右手动作和前后手型，检查同音异弦、闷音和延音。保留已确认弦品，遮挡处列出备选与依据。请给我带时间戳的修改清单和一份能重新导入弦听的 JSON 副本。
+
+不要把个人素材发到公开仓库或 Issues。需要全程离线时，仅使用本地工作台。
 
 <details><summary>查看记谱界面和源码构建方式</summary>
 
