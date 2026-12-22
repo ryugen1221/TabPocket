@@ -2,6 +2,27 @@
 
 一款开源的吉他指弹对谱工作台。把两次演奏放在一起听，切换同一拍，慢放核对低音和旋律，再把需要修改的位置记录下来。
 
+## 下载与使用
+
+**[↓ 下载 macOS 自动扒谱工作站 v0.1（ZIP · 12.2 MiB）](https://ryugen1221.github.io/TabPocket/TabPocket-Mac-0.1.zip)**　·　[备用下载](https://raw.githubusercontent.com/ryugen1221/TabPocket/main/docs/TabPocket-Mac-0.1.zip)
+
+**macOS 试用版**　解压后用新版 Google Chrome 打开文件夹里的 **Start.html**，保留同目录的模型文件。无需 Python 或联网。此版是浏览器应用，尚未在 Mac 真机验证。
+
+1. 直接点击「自动扒谱」试用内置《溪岸》，或选择一段 5–15 秒的固定镜头 MP4（H.264 + AAC）。
+2. 填写速度、拍号、定弦与变调夹。按画面提示在琴枕和十二品丝各点两根外弦。有变调夹时从夹位起算。
+3. 点「自动扒谱」。程序结合多音高、逐帧指尖位置与手型约束生成六线谱初稿。纯音频会跳过视觉分析。
+4. 点选音符修正品位与时值，保存 JSON 工程，或导出 MusicXML、打印为 PDF。请人工复核指法、泛音与弱起。
+
+<details><summary>查看记谱界面和源码构建方式</summary>
+
+![Mac 版使用原创示例生成的六线谱](docs/mac-score.jpg)
+
+[使用说明](MacScore/Readme.txt) · [源代码](MacScore/) 。使用 Node.js 22+ 和 Python 3.11+，进入 MacScore 目录运行 `npm ci`，再运行 `python3 build.py`。构建时需要联网下载依赖和手部模型，成品在 out 目录。下载包 SHA-256 为 `6f3320cc24ea4e4c31e950543ead865311e7ba1cf849085a711d4b8e55980a69`。
+
+</details>
+
+### Windows 试听与对谱
+
 <a href="https://ryugen1221.github.io/TabPocket/TabPocket-Windows.zip"><img src="docs/windows.png" width="320" alt="Windows 一键下载离线工作台 ZIP"></a>
 
 [直接下载 Windows ZIP](https://ryugen1221.github.io/TabPocket/TabPocket-Windows.zip)　·　[在线体验](https://ryugen1221.github.io/TabPocket/studio.html)　·　[六线谱跟练](https://ryugen1221.github.io/TabPocket/)　·　[AI 与版权说明](RIGHTS.md)

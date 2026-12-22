@@ -12,3 +12,7 @@
 MIT 适用于本项目自有代码，不涵盖这两段试听及第三方作品。《劳伦斯先生》采用 [Meta Nylon Guitar](https://github.com/facebookincubator/Meta-open-sound/tree/main/systems/instruments/meta-nylon-guitar)（CC0）和 [nbrosowsky / tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments/tree/master/samples/guitar-acoustic)（[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）音源，已裁切、移调、滤波及混音。采样许可独立保留。
 
 算法参考 [Robinnnnn / yt-guitar-tabs](https://github.com/Robinnnnn/yt-guitar-tabs)，保留 UPSTREAM-LICENSE.txt。工作台导出时请如实填写来源和创作者，确认有权分享。公开包仅含前端工作台、两段试听、已有原创练耳示例与说明。
+
+## macOS 自动扒谱试用版
+
+Mac 版离线包独立提供自写记谱界面、原创示例《溪岸》和本地推理组件，不含两首改编试听。AI 辅助开发，转录结果为候选稿。Spotify Basic Pitch、TensorFlow.js 和 Google MediaPipe 的许可说明见包内 Apache-2.0.txt，MP4Box.js 见 mp4box-LICENSE.txt。第三方组件不适用本仓库的 MIT 许可。
